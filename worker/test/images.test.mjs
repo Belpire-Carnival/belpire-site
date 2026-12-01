@@ -3,8 +3,6 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { imgPath, slimPart, slimShip, buildSnapshot, SCHEMA, IMG_PATH } from '../sc-builder.js';
 import { handleImg, slimItem, handleItem } from '../sc-img.js';
-import { cleanImg } from '../../site/bureau/rsi1/companion/items.js';
-
 const rec = (u) => ({ images: [{ source: 'starcitizen.tools', original_url: u, thumbnail_url: u }] });
 
 test('imgPath keeps only plain image paths on the wiki media host', () => {
@@ -55,12 +53,6 @@ test('item search returns slim rows and validates the query', async () => {
     assert.equal((await handleItem(new URL('https://x.test/api/sc-item?q=p'), {}, {})).status, 400);
   } finally { globalThis.fetch = real; }
   assert.equal(slimItem({}), null);
-});
-
-test('the page applies the same picture-path rule', () => {
-  assert.equal(cleanImg('thumb/8/87/A.jpg/600px-A.jpg'), 'thumb/8/87/A.jpg/600px-A.jpg');
-  assert.equal(cleanImg('https://evil/a.jpg'), ''); assert.equal(cleanImg('../x'), ''); assert.equal(cleanImg(5), '');
-  assert.ok(IMG_PATH.test('8/87/a.jpg'));
 });
 
 test('item search builds a stat line from the record, and the CSP allows only the wiki image host', async () => {

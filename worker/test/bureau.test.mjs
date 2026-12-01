@@ -12,7 +12,18 @@ test('bureau.belpire.com maps onto site/bureau/, keeping shared fonts and icons'
   assert.deepEqual(route('https://bureau.belpire.com/favicon.svg'), { path: '/favicon.svg' });
   assert.deepEqual(route('https://bureau.belpire.com/data/feed.json'), { path: '/data/feed.json' }, 'Bureau Patches read the shared game feed');
   assert.equal(route('https://bureau.belpire.com/api/star-citizen'), null, 'the API answers on the subdomain too');
-  assert.equal(route('https://bureau.belpire.com/auth/login'), null); // handled by the companion's own sign-in
+  assert.equal(route('https://bureau.belpire.com/auth/login'), null); // the old companion sign-in and profile API stay for 0.2.x desktop installs
+});
+
+test('the retired companion pages send people to omniglass.org', () => {
+  const moved = { redirect: 'https://omniglass.org/', status: 301 };
+  assert.deepEqual(route('https://bureau.belpire.com/rsi1/companion/'), moved);
+  assert.deepEqual(route('https://bureau.belpire.com/rsi1/companion'), moved);
+  assert.deepEqual(route('https://bureau.belpire.com/rsi1/companion/app.js'), moved);
+  assert.deepEqual(route('https://belpire.com/bureau/rsi1/companion/'), moved);
+  assert.deepEqual(route('https://preview.belpire-site.example.workers.dev/bureau/rsi1/companion/'), moved);
+  assert.deepEqual(route('https://bureau.belpire.com/rsi1/'), { path: '/bureau/rsi1/' }, 'the Star Citizen division stays');
+  assert.deepEqual(route('https://bureau.belpire.com/rsi1/companionship/'), { path: '/bureau/rsi1/companionship/' });
 });
 
 test('belpire.com/bureau/ sends people to the subdomain; other hosts serve it as a folder', () => {

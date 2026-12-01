@@ -4,8 +4,6 @@ import { readFileSync } from 'node:fs';
 import {
   slimPrices, slimPart, slimShip, collectSlots, buildSnapshot, jobUrl, stepWork, refreshBuilder, handleBuilder, REBUILD_MS
 } from '../sc-builder.js';
-import { slotLabel, partLabel, deltaClass, signed, fits, partsFor, indexParts, resolve, totals, diff, cheapest, upgradeCost } from '../../site/bureau/rsi1/companion/builder-core.js';
-
 // Fixtures are trimmed copies of real api.star-citizen.wiki responses for game version 4.10.2-LIVE.12881860.
 const fx = (n) => JSON.parse(readFileSync(new URL(`./fixtures/${n}`, import.meta.url), 'utf8')).data;
 const carrack = fx('carrack-slim.json');
@@ -31,36 +29,6 @@ test('slimShip finds the Carrack\'s swappable hardpoints, turret guns included',
   assert.match(gun.id, /turret_left\/hardpoint_class_2$/);
 });
 
-test('stock totals agree with the game data\'s own ship totals', () => {
-  const ship = slimShip(carrack);
-  const parts = new Map();
-  const walk = (ports) => ports?.forEach((p) => { if (p.equipped_item) { const s = slimPart(p.equipped_item); if (s) parts.set(s.id, s); } walk(p.ports); });
-  walk(carrack.ports);
-  const t = totals(ship, parts);
-  assert.equal(t.missing, 0);
-  assert.equal(t.shieldHp, ship.api.shieldHp);
-  assert.equal(t.shieldRegen, ship.api.shieldRegen);
-  assert.equal(t.coolGen, ship.api.coolSeg);
-  assert.ok(Math.abs(t.burstDps - (ship.api.pilotDps + ship.api.turretDps)) < 0.5, `dps ${t.burstDps}`);
-  // Known difference: the two Reliance plants give 2 × 23 = 46 segments, but the ship record reports 30.
-  // The page shows the parts' own figure and does not claim it equals the ship record.
-  assert.equal(t.powerGen, 46);
-  // Draw excludes the plants' own figure: shields 10 + coolers 10 + quantum drive 5 + radar 0 + 8 guns × 0.9.
-  assert.ok(t.powerDraw < 46, `draw ${t.powerDraw}`);
-  assert.equal(ship.api.powerSeg, 30);
-});
-
-test('slimPrices keeps the cheapest known shops, newest date and place intact', () => {
-  const rows = slimPrices(weapons[0].uex_prices);
-  assert.equal(rows[0].p, 23905);
-  assert.equal(rows[0].where, 'HUR-L3 Thundering Express Station');
-  assert.equal(rows[0].sys, 'Stanton');
-  assert.equal(rows[0].d, '2026-09-30');
-  assert.ok(rows.every((r, i) => i === 0 || r.p >= rows[i - 1].p));
-  assert.deepEqual(slimPrices({ purchase: [{ price_buy: null }, { price_buy: 0 }] }), []);
-  assert.deepEqual(slimPrices(undefined), []);
-});
-
 test('slimPart reads weapon stats and rejects incomplete items', () => {
   const p = slimPart(weapons[1]);
   assert.equal(p.name, '11-Series Broadsword Cannon');
@@ -69,36 +37,6 @@ test('slimPart reads weapon stats and rejects incomplete items', () => {
   assert.equal(p.buy[0].p, 53790);
   assert.equal(slimPart({ name: 'x' }), null);
   assert.equal(slimPart(null), null);
-});
-
-test('fits matches kind and size range; costs only count known prices', () => {
-  const slot = { id: 's', type: 'WeaponGun', min: 3, max: 4, stock: 'a' };
-  const s3 = slimPart(weapons[1]);
-  const s2 = slimPart(weapons[0]);
-  assert.equal(fits(slot, s3), true);
-  assert.equal(fits(slot, s2), false);
-  assert.equal(fits({ ...slot, type: 'Shield' }, s3), false);
-  assert.deepEqual(partsFor(slot, [s2, s3]).map((p) => p.id), [s3.id]);
-
-  const ship = { slots: [slot, { id: 't', type: 'WeaponGun', min: 3, max: 4, stock: 'b' }] };
-  const noShop = { ...s3, id: 'b2', name: 'No shop', buy: undefined };
-  const byId = indexParts([s3, noShop, { ...s3, id: 'a' }, { ...s3, id: 'b' }]);
-  const cost = upgradeCost(ship, byId, { s: s3.id, t: 'b2' }, Date.parse('2026-11-08'));
-  assert.equal(cost.total, 53790);
-  assert.equal(cost.unknown, 1);
-  assert.equal(cost.stale, true); // the Sept 2 price is more than 30 days old
-  assert.equal(upgradeCost(ship, byId, {}).lines.length, 0);
-  assert.equal(cheapest({}), null);
-});
-
-test('diff and resolve compare two loadouts', () => {
-  const ship = { slots: [{ id: 's', type: 'WeaponGun', min: 3, max: 4, stock: 'a' }] };
-  const a = { ...slimPart(weapons[1]), id: 'a' };
-  const b = { ...slimPart(weapons[1]), id: 'b', wpn: { burst: 500, sustained: 400, alpha: 120, range: 3000 } };
-  const by = indexParts([a, b]);
-  assert.deepEqual(resolve(ship, { s: 'b' }), { s: 'b' });
-  const d = diff(totals(ship, by), totals(ship, by, { s: 'b' }));
-  assert.equal(d.burstDps, 44.7);
 });
 
 test('collectSlots copes with odd data', () => {
@@ -266,26 +204,8 @@ test('a KV delete failure after publishing does not fail the rebuild, and duplic
   assert.equal(buildSnapshot('v', [dup, dup, dup], []).ships.length, 1);
 });
 
-test('slot and part labels are readable and tell turret guns apart', () => {
-  assert.equal(slotLabel({ id: 'hardpoint_shield_generator_l', type: 'Shield' }), 'shield generator l');
-  const a = slotLabel({ id: 'hardpoint_turret_back_rear/turret_left/hardpoint_class_2', type: 'WeaponGun' });
-  const b = slotLabel({ id: 'hardpoint_turret_back_rear/turret_right/hardpoint_class_2', type: 'WeaponGun' });
-  assert.equal(a, 'turret back rear · turret left');
-  assert.notEqual(a, b);
-  assert.equal(slotLabel({ id: 'hardpoint_class_2#2', type: 'WeaponGun' }), 'class 2');
-  assert.equal(partLabel(slimPart(weapons[1])), '11-Series Broadsword Cannon · A · 455.3 dps');
-  assert.equal(deltaClass(5, true), 'ok');
-  assert.equal(deltaClass(5, false), 'warn');
-  assert.equal(deltaClass(0, true), '');
-  assert.equal(signed(-1500), '−1,500');
-  assert.equal(signed(20), '+20');
-});
-
 // ---------------------------------------------------------------- calculator additions
 import { slimStats } from '../sc-builder.js';
-import { reduction, coolingLoad, damageSplit, changedSlots, encodeBuild, decodeBuild, dims, gm, kms, num } from '../../site/bureau/rsi1/companion/builder-core.js';
-import { shipKind } from '../../site/bureau/rsi1/companion/art.js';
-
 const fullShip = {
   health: 29760, mass_total: 242177, dimension: { length: 37.5, width: 26.5, height: 11.5 }, cross_section_max: 40.2,
   armor: { health: 7290, damage_physical: 0.75, damage_energy: 0.6, damage_distortion: 1 },
@@ -317,58 +237,6 @@ test('slimStats keeps ship figures, rounds them, and leaves missing ones null', 
 test('slimShip carries the stats object', () => {
   assert.equal(typeof slimShip(carrack).stats, 'object');
   assert.equal(slimShip(carrack).stats.shield.resist.phys, 0.25);
-});
-
-test('damage reduction and cooling load read the way the page shows them', () => {
-  assert.equal(reduction(0.75), 25);
-  assert.equal(reduction(1), 0);
-  assert.equal(reduction(null), null);
-  assert.equal(coolingLoad({ coolGen: 50, coolDraw: 38 }), 76);
-  assert.equal(coolingLoad({ coolGen: 0, coolDraw: 5 }), null);
-});
-
-test('guns on turrets and guns on the pilot are totalled apart', () => {
-  const ship = slimShip(carrack);
-  const parts = indexParts([slimPart(weapons[0]), slimPart(weapons[1])].filter(Boolean));
-  const split = damageSplit(ship, parts, {});
-  assert.equal(split.pilot.guns + split.turret.guns <= 8, true);
-  for (const b of Object.values(split)) assert.ok(b.burst >= 0);
-});
-
-test('a share link round-trips, and a mangled or foreign link is refused', () => {
-  const ship = slimShip(carrack);
-  const slot = ship.slots.find((s) => s.type === 'WeaponGun');
-  const gun = { ...slimPart(weapons[1]), id: 'g1', size: slot.max };
-  const parts = indexParts([gun]);
-  const code = encodeBuild(ship, { [slot.id]: gun.id });
-  assert.match(code, /^[\w-]+$/);
-  const back = decodeBuild(code, [ship], parts);
-  assert.equal(back.ship.id, ship.id);
-  assert.deepEqual(back.overrides, { [slot.id]: gun.id });
-  assert.equal(decodeBuild('not a code', [ship], parts), null);
-  assert.equal(decodeBuild(encodeBuild({ ...ship, id: 'nope' }, {}), [ship], parts), null);
-  // A part that does not fit the slot is dropped, not applied.
-  const shield = { ...gun, id: 'x', type: 'Shield' };
-  const forged = encodeBuild(ship, { [slot.id]: 'x' });
-  assert.deepEqual(decodeBuild(forged, [ship], indexParts([shield])).overrides, {});
-  assert.deepEqual(changedSlots(ship, { [slot.id]: slot.stock }), []);
-});
-
-test('number helpers do not invent values', () => {
-  assert.equal(num(null), '—');
-  assert.equal(num(1234.5, 1), '1,234.5');
-  assert.equal(dims([37.5, 26.5, 11.5]), '37.5 × 26.5 × 11.5 m');
-  assert.equal(dims([null, 1, 2]), '—');
-  assert.equal(gm(209.1e9), '209.1 Gm');
-  assert.equal(kms(238314000), '238,314 km/s');
-});
-
-test('ship silhouettes follow the ship\'s role', () => {
-  assert.equal(shipKind({ role: 'Light Fighter', career: 'Combat' }), 'fighter');
-  assert.equal(shipKind({ role: 'Medium Freight', career: 'Industrial', size: 3 }), 'hauler');
-  assert.equal(shipKind({ role: 'Pathfinder', career: 'Exploration' }), 'explorer');
-  assert.equal(shipKind({ role: 'Heavy Salvage', career: 'Industrial' }), 'tool');
-  assert.equal(shipKind({}), 'fighter');
 });
 
 // ---------------------------------------------------------------- guns the wiki does not list as child ports
@@ -424,19 +292,6 @@ test('buildSnapshot finds a named stock gun in the catalogue by name and size', 
   // A gun the catalogue does not have leaves the stock empty rather than guessing.
   const snap2 = buildSnapshot('4.10.2', [ship], []);
   assert.equal(snap2.ships[0].slots.find((s) => s.id === 'hardpoint_Left_Body_Weapon').stock, null);
-});
-
-test('the Cutlass\'s stock burst damage adds up to the wiki\'s own 2,797.8 for the pilot guns', () => {
-  const ship = slimShip(cutlass);
-  const mantis = { id: 'mantis-id', name: 'Mantis GT-220 Gatling', type: 'WeaponGun', size: 3, wpn: { burst: 853.3, sustained: 629.1, alpha: 32 } };
-  const cf = { id: 'cf-id', name: 'CF-337 Panther Repeater', type: 'WeaponGun', size: 3, wpn: { burst: 545.6, sustained: 278.9, alpha: 43.7 } };
-  const snap = buildSnapshot('4.10.2', [ship], [mantis, cf, { ...cf, id: 'bd13235d-1261-4b71-b32f-aed1a8beb526' }]);
-  const s = snap.ships[0];
-  const split = damageSplit(s, indexParts(snap.parts), {});
-  assert.equal(split.pilot.guns, 4);
-  assert.equal(Math.round(split.pilot.burst * 10) / 10, 2797.8);
-  assert.equal(split.turret.guns, 2);
-  assert.equal(Math.round(split.turret.burst * 10) / 10, 1091.2);
 });
 
 import { slimArmament } from "../sc-builder.js";

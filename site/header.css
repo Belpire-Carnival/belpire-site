@@ -66,4 +66,3 @@ html { scroll-padding-top: 96px; }
 }
 
 /* The Bureau link (bureau.belpire.com) carries a small gold tag. */
-.nav-links .nav-tag { font-size: .82em; letter-spacing: .08em; color: var(--gold, #D9B26A); }
