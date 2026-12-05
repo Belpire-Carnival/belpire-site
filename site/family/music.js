@@ -1,6 +1,6 @@
 // The Christmas Workshop's music box: "Carol of the Bells" (Mykola Leontovych's 1914 melody, public domain)
 // played by Web Audio, so there is no recording to host. Browsers only allow sound after the visitor touches
-// the page, so it starts on the first tap or key press and loops; the Music button turns it off and on, and
+// the page, so it starts on the first tap or key press (on a first visit, the tap that opens the intro's gift) and loops; the Music button turns it off and on, and
 // that choice is remembered in this browser.
 
 const KEY = 'family.music.off';

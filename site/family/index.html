@@ -33,11 +33,20 @@
     </defs>
   </svg>
 
-  <!-- The first-visit intro (shown only when intro-gate.js says so; never under reduced motion). -->
-  <div class="intro" id="intro" aria-hidden="true">
-    <div class="door door-l"></div>
-    <div class="door door-r"></div>
-    <div class="bow"><i></i><i></i><b></b></div>
+  <!-- The first-visit intro (shown only when intro-gate.js says so; never under reduced motion). It waits for a tap on
+       the gift, because browsers only allow the music to start after one. -->
+  <div class="intro" id="intro">
+    <div class="door door-l" aria-hidden="true"></div>
+    <div class="door door-r" aria-hidden="true"></div>
+    <div class="bow" aria-hidden="true"><i></i><i></i><b></b></div>
+    <button class="intro-open" id="intro-open" type="button" tabindex="-1">🎁 Tap to open your gift</button>
+    <div class="stack" aria-hidden="true">
+      <figure class="polaroid"><img src="photos/1.webp" alt="" width="562" height="1000" decoding="async"></figure>
+      <figure class="polaroid"><img src="photos/2.webp" alt="" width="562" height="1000" decoding="async"></figure>
+      <figure class="polaroid"><img src="photos/3.webp" alt="" width="1000" height="563" decoding="async"></figure>
+      <figure class="polaroid"><img src="photos/4.webp" alt="" width="1000" height="563" decoding="async"></figure>
+      <figure class="polaroid"><img src="photos/5.webp" alt="" width="1000" height="563" decoding="async"></figure>
+    </div>
     <div class="intro-stage">
       <div class="tag">
         <img class="tag-photo" src="hosts.webp" alt="" width="600" height="800" decoding="async">
@@ -45,7 +54,7 @@
         <p class="intro-title">Brant &amp; Jessie's<br><span>“Christmas Workshop”</span></p>
       </div>
     </div>
-    <div class="intro-burst"></div>
+    <div class="intro-burst" aria-hidden="true"></div>
     <button class="intro-skip" id="intro-skip" type="button" tabindex="-1">Skip intro</button>
   </div>
 

@@ -44,8 +44,8 @@ body {
 .snow svg, .intro-burst svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @keyframes fall { to { transform: translate3d(var(--drift), 112vh, 0) rotate(var(--spin)); } }
 
-/* ---- the first-visit intro: a wrapped gift (red doors, gold ribbon and bow), the hosts' gift tag hanging
-   from the bow, then the bow pops, snowflakes burst and the doors slide open ---- */
+/* ---- the first-visit intro: a wrapped gift (red doors, gold ribbon and bow); the family photos are dealt
+   onto a stack, then the hosts' gift tag hangs from the bow, the bow pops, snowflakes burst and the doors open ---- */
 .intro { display: none; }
 .intro-on body { overflow: hidden; }
 .intro-on .intro { --knot: 15vh; display: block; position: fixed; inset: 0; z-index: 50; color: #eaf6ff; overflow: hidden; }
@@ -72,21 +72,43 @@ body {
 .intro-title { font-family: 'Cinzel Decorative', Georgia, serif; font-weight: 900; font-size: clamp(1.45rem, 6.4vw, 2.3rem); line-height: 1.1; color: #8f0b20;
   background: linear-gradient(100deg, #8f0b20 30%, #e0a82e 45%, #f4c95d 50%, #e0a82e 55%, #8f0b20 70%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .intro-title span { font-size: .92em; }
+/* the family photos, dealt onto a stack like polaroids before the tag arrives */
+.stack { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: calc(var(--knot) + 2rem) 1rem 4.5rem; pointer-events: none; }
+.polaroid { grid-area: 1 / 1; margin: 0; padding: 10px 10px 30px; background: #fffdf7; border-radius: 4px; box-shadow: 0 14px 34px rgba(0, 0, 0, .45); opacity: 0; transform: rotate(var(--r)); }
+.polaroid img { display: block; width: auto; height: auto; max-width: min(78vw, 34rem); max-height: 54vh; }
+.polaroid:nth-child(1) { --r: -6deg; --from: -60vw; }
+.polaroid:nth-child(2) { --r: 5deg; --from: 60vw; }
+.polaroid:nth-child(3) { --r: -3deg; --from: -60vw; }
+.polaroid:nth-child(4) { --r: 7deg; --from: 60vw; }
+.polaroid:nth-child(5) { --r: -2deg; --from: -60vw; }
 .intro-burst { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .intro-burst span { position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); opacity: 0; }
+.intro-open { position: absolute; font-size: clamp(1.1rem, 4.5vw, 1.5rem); z-index: 4; left: 50%; top: 55%; transform: translate(-50%, -50%); min-height: 56px; padding: .8rem 1.8rem; border-radius: 999px; border: 3px solid #fff3c4; background: linear-gradient(180deg, #ffe39a, #e0a82e); color: #5a0612; font-family: inherit; font-weight: 800; cursor: pointer; white-space: nowrap; box-shadow: 0 6px 0 #9c6f12, 0 12px 30px rgba(0, 0, 0, .4); animation: nudge 1.6s ease-in-out infinite; }
+.intro-open:focus-visible { outline: 3px solid #5aa9ff; outline-offset: 4px; }
+.intro.play .intro-open { display: none; }
+@keyframes nudge { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.08); } }
 .intro-skip { position: absolute; z-index: 4; right: 1rem; bottom: 1rem; min-height: 44px; padding: .5rem 1.1rem; border-radius: 999px; border: 2px solid var(--gold); background: rgba(110, 7, 22, .75); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 .intro-skip:focus-visible { outline: 3px solid #5aa9ff; outline-offset: 3px; }
 
-.intro.play .tag { transform-origin: 50% calc(-2.5rem); animation: tag-in 1s cubic-bezier(.2, 1.3, .4, 1) .5s forwards, sway 2.6s ease-in-out 1.5s 1 alternate, tag-out .5s ease-in 4.2s forwards; }
-.intro.play .intro-small { animation: rise .5s ease-out 1.3s forwards; }
-.intro.play .intro-title { animation: rise .7s cubic-bezier(.2, 1.3, .4, 1) 1.6s forwards, shimmer 1.8s ease-in-out 2.3s forwards; }
-.intro.play .bow { animation: bow-pop .5s ease-in 4.4s forwards; }
-.intro.play .intro-burst span { animation: burst 1.6s cubic-bezier(.1, .7, .3, 1) 4.6s forwards; }
-.intro.play .door-l { animation: open-l 1.3s cubic-bezier(.7, 0, .3, 1) 4.7s forwards; }
-.intro.play .door-r { animation: open-r 1.3s cubic-bezier(.7, 0, .3, 1) 4.7s forwards; }
-.intro.play .intro-skip { animation: fade-out .3s ease-in 4.7s forwards; }
+.intro.play .polaroid { animation: deal .55s cubic-bezier(.2, 1, .3, 1) forwards; }
+.intro.play .polaroid:nth-child(1) { animation-delay: .3s; }
+.intro.play .polaroid:nth-child(2) { animation-delay: .75s; }
+.intro.play .polaroid:nth-child(3) { animation-delay: 1.2s; }
+.intro.play .polaroid:nth-child(4) { animation-delay: 1.65s; }
+.intro.play .polaroid:nth-child(5) { animation-delay: 2.1s; }
+.intro.play .stack { animation: stack-out .5s ease-in 2.9s forwards; }
+.intro.play .tag { transform-origin: 50% calc(-2.5rem); animation: tag-in 1s cubic-bezier(.2, 1.3, .4, 1) 3s forwards, sway 2.4s ease-in-out 4s 1 alternate, tag-out .5s ease-in 5.7s forwards; }
+.intro.play .intro-small { animation: rise .5s ease-out 3.6s forwards; }
+.intro.play .intro-title { animation: rise .7s cubic-bezier(.2, 1.3, .4, 1) 3.9s forwards, shimmer 1.8s ease-in-out 4.5s forwards; }
+.intro.play .bow { animation: bow-pop .5s ease-in 5.9s forwards; }
+.intro.play .intro-burst span { animation: burst 1.6s cubic-bezier(.1, .7, .3, 1) 6.1s forwards; }
+.intro.play .door-l { animation: open-l 1.3s cubic-bezier(.7, 0, .3, 1) 6.2s forwards; }
+.intro.play .door-r { animation: open-r 1.3s cubic-bezier(.7, 0, .3, 1) 6.2s forwards; }
+.intro.play .intro-skip { animation: fade-out .3s ease-in 6.2s forwards; }
 
 @keyframes fade-in { to { opacity: 1; } }
+@keyframes deal { from { opacity: 0; transform: translateX(var(--from)) rotate(calc(var(--r) * -4)) scale(.9); } to { opacity: 1; transform: rotate(var(--r)); } }
+@keyframes stack-out { to { opacity: 0; transform: translateY(8vh) scale(.85); } }
 @keyframes tag-in { from { opacity: 0; transform: translateY(-40px) rotate(-10deg) scale(.85); } to { opacity: 1; transform: rotate(-1.5deg); } }
 @keyframes sway { 0% { transform: rotate(-1.5deg); } 50% { transform: rotate(2deg); } 100% { transform: rotate(-1deg); } }
 @keyframes tag-out { to { opacity: 0; transform: translateY(20px) rotate(4deg) scale(.9); } }

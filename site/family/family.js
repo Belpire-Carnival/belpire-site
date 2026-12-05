@@ -54,9 +54,11 @@ if (document.documentElement.classList.contains('intro-on')) {
     f.append(flake('abcdef'[i % 6]));
     burst.append(f);
   }
-  intro.classList.add('play');
   const skip = $('intro-skip');
+  const open = $('intro-open');
   skip.tabIndex = 0;
+  open.tabIndex = 0;
+  open.focus({ preventScroll: true });
   let done = false;
   const finish = () => {
     if (done) return;
@@ -64,9 +66,13 @@ if (document.documentElement.classList.contains('intro-on')) {
     document.documentElement.classList.remove('intro-on');
     intro.remove();
   };
+  // The gift waits to be opened: that tap is what lets the music start (music.js listens for the first tap).
+  open.addEventListener('click', () => {
+    intro.classList.add('play');
+    setTimeout(finish, 7900);
+  }, { once: true });
   skip.addEventListener('click', finish);
   addEventListener('keydown', (e) => { if (e.key === 'Escape') finish(); });
-  setTimeout(finish, 6400);
 }
 
 // ---------------------------------------------------------------- countdown to the Christmas vacation
