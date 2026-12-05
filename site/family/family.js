@@ -9,20 +9,71 @@ const store = {
   set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private window: carry on without it */ } }
 };
 
-// ---------------------------------------------------------------- snow
+// ---------------------------------------------------------------- snow (six designs, each spinning as it falls)
+const SVG = 'http://www.w3.org/2000/svg';
+const flake = (design) => {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100'); // the symbol fills it
+  const use = document.createElementNS(SVG, 'use');
+  use.setAttribute('href', `#flake-${design}`);
+  svg.append(use);
+  return svg;
+};
 if (!reduced) {
   const snow = $('snow');
-  const flakes = innerWidth < 600 ? 28 : 55;
+  const flakes = innerWidth < 600 ? 26 : 48;
   for (let i = 0; i < flakes; i++) {
     const f = document.createElement('span');
+    const near = Math.random() < 0.25; // a few big, close flakes; most small and far
     f.style.setProperty('--x', `${Math.random() * 100}vw`);
-    f.style.setProperty('--s', `${3 + Math.random() * 6}px`);
-    f.style.setProperty('--o', (0.35 + Math.random() * 0.6).toFixed(2));
-    f.style.setProperty('--t', `${8 + Math.random() * 10}s`);
-    f.style.setProperty('--d', `${-Math.random() * 18}s`);
-    f.style.setProperty('--drift', `${(Math.random() - 0.5) * 16}vw`);
+    f.style.setProperty('--s', `${near ? 22 + Math.random() * 16 : 9 + Math.random() * 10}px`);
+    f.style.setProperty('--o', (near ? 0.75 + Math.random() * 0.25 : 0.4 + Math.random() * 0.4).toFixed(2));
+    f.style.setProperty('--t', `${near ? 9 + Math.random() * 5 : 13 + Math.random() * 10}s`);
+    f.style.setProperty('--d', `${-Math.random() * 22}s`);
+    f.style.setProperty('--drift', `${(Math.random() - 0.5) * 18}vw`);
+    f.style.setProperty('--spin', `${(Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 360)}deg`);
+    f.append(flake('abcdef'[i % 6]));
     snow.append(f);
   }
+}
+
+// ---------------------------------------------------------------- the first-visit intro
+const intro = $('intro');
+if (document.documentElement.classList.contains('intro-on')) {
+  // a burst of flakes for the moment the doors open
+  const burst = intro.querySelector('.intro-burst');
+  for (let i = 0; i < 26; i++) {
+    const f = document.createElement('span');
+    const a = (i / 26) * Math.PI * 2 + Math.random() * 0.3;
+    const d = 30 + Math.random() * 30;
+    f.style.setProperty('--bx', `${Math.cos(a) * d}vmax`);
+    f.style.setProperty('--by', `${Math.sin(a) * d}vmax`);
+    f.style.setProperty('--s', `${14 + Math.random() * 22}px`);
+    f.style.setProperty('--spin', `${(Math.random() - 0.5) * 720}deg`);
+    f.append(flake('abcdef'[i % 6]));
+    burst.append(f);
+  }
+  const stars = intro.querySelector('.intro-stars');
+  for (let i = 0; i < 60; i++) {
+    const st = document.createElement('i');
+    st.style.setProperty('--x', `${Math.random() * 100}%`);
+    st.style.setProperty('--y', `${Math.random() * 100}%`);
+    st.style.setProperty('--d', `${Math.random() * 2}s`);
+    stars.append(st);
+  }
+  intro.classList.add('play');
+  const skip = $('intro-skip');
+  skip.tabIndex = 0;
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    document.documentElement.classList.remove('intro-on');
+    intro.remove();
+  };
+  skip.addEventListener('click', finish);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') finish(); });
+  setTimeout(finish, 5200);
 }
 
 // ---------------------------------------------------------------- countdown to the Christmas vacation
