@@ -165,7 +165,14 @@ label { font-weight: 700; }
 input, select { min-height: 48px; padding: .5rem .8rem; border-radius: 10px; border: 2px solid #b9a88e; font: inherit; background: #fff; color: var(--ink); width: 100%; max-width: 22rem; }
 #step-code { margin-top: 1rem; display: grid; gap: .3rem; }
 
-footer { position: relative; z-index: 2; text-align: center; padding: 1rem 1rem 3rem; color: #cfe3d4; }
+/* ---- music ---- */
+.spotify { display: block; border: 0; border-radius: 12px; margin: .6rem auto 0; max-width: 100%; }
+.soundtrack .hint { text-align: center; }
+.music { position: fixed; left: 1rem; bottom: 1rem; z-index: 40; min-height: 44px; padding: .5rem 1rem; border-radius: 999px; border: 2px solid var(--gold); background: rgba(110, 7, 22, .9); color: #fff; font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
+.music:focus-visible { outline: 3px solid #5aa9ff; outline-offset: 3px; }
+.music[aria-pressed="true"] { background: #14532f; }
+
+footer { position: relative; z-index: 2; text-align: center; padding: 1rem 1rem 5rem; color: #cfe3d4; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

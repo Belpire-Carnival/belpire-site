@@ -5,6 +5,7 @@ import worker from '../index.js';
 import { familyRoute } from '../family.js';
 import { handleFamilySanta, resetFamilySantaForTests } from '../family-santa.js';
 import { NAMES, drawSanta, randomIndex, wheelFor, landingAngle } from '../../site/family/wheel-core.js';
+import { MELODY, BASS, beats } from '../../site/family/music.js';
 import { fakeD1 } from './helpers/d1.mjs';
 
 const route = (u) => familyRoute(new URL(u));
@@ -136,4 +137,21 @@ test('the family page follows the site rules: no inline styles or scripts, not i
   assert.doesNotMatch(html, /\sstyle=|<style|<script(?![^>]*\ssrc=)/);
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
   assert.match(html, /Welcome to <span>Belpire's<\/span> Christmas Hub/);
+});
+
+test('only family pages may frame the Spotify player', async () => {
+  const CSP = "default-src 'self'; frame-ancestors 'none'";
+  const env = { ASSETS: { fetch: async (req) => new Response('<p>hi</p>', { headers: { 'Content-Type': new URL(req.url).pathname.endsWith('.css') ? 'text/css' : 'text/html', 'Content-Security-Policy': CSP } }) } };
+  const page = await worker.fetch(new Request('https://family.belpire.com/'), env, {});
+  assert.equal(page.headers.get('Content-Security-Policy'), `${CSP}; frame-src https://open.spotify.com`);
+  assert.equal(await page.text(), '<p>hi</p>');
+  const css = await worker.fetch(new Request('https://family.belpire.com/family.css'), env, {});
+  assert.equal(css.headers.get('Content-Security-Policy'), CSP);
+  const bureau = await worker.fetch(new Request('https://bureau.belpire.com/'), env, {});
+  assert.equal(bureau.headers.get('Content-Security-Policy'), CSP, 'the Bureau is untouched');
+});
+
+test('the music box tune and its bass line are the same length, in whole 3/4 bars', () => {
+  assert.equal(beats(MELODY), beats(BASS));
+  assert.equal(beats(MELODY) % 3, 0);
 });
