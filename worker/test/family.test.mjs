@@ -17,6 +17,8 @@ test('family.belpire.com maps onto site/family/, keeping shared fonts, and leave
   assert.deepEqual(route('https://family.belpire.com/fonts.css'), { path: '/fonts.css' });
   assert.deepEqual(route('https://family.belpire.com/fonts/barlow-400.woff2'), { path: '/fonts/barlow-400.woff2' });
   assert.equal(route('https://family.belpire.com/api/family/santa'), null);
+  assert.deepEqual(route('https://family.belpire.com/favicon.svg'), { path: '/family/favicon.svg' }, 'its own Christmas tree icon');
+  assert.deepEqual(route('https://family.belpire.com/apple-touch-icon.png'), { path: '/family/apple-touch-icon.png' });
   assert.deepEqual(route('https://belpire.com/family/'), { redirect: 'https://family.belpire.com/', status: 301 });
   assert.equal(route('https://belpire.com/familiar/'), null);
   assert.equal(route('https://preview.example.workers.dev/family/'), null);
