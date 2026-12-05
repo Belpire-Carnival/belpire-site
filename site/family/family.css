@@ -37,10 +37,53 @@ body {
 .lights i:nth-child(4n) { background: #5aa9ff; color: #5aa9ff; animation-delay: 1.8s; }
 @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 
-/* ---- snow ---- */
-.snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
-.snow span { position: absolute; top: -5vh; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: var(--o); animation: fall var(--t) linear var(--d) infinite; }
-@keyframes fall { to { transform: translate3d(var(--drift), 110vh, 0); } }
+/* ---- snowflakes ---- */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; color: #eaf6ff; }
+.snow span { position: absolute; top: -6vh; left: var(--x); width: var(--s); height: var(--s); opacity: var(--o); animation: fall var(--t) linear var(--d) infinite; }
+.snow svg, .intro-burst svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes fall { to { transform: translate3d(var(--drift), 112vh, 0) rotate(var(--spin)); } }
+
+/* ---- the first-visit intro: stars, a snowflake drawing itself, the title, then the doors open ---- */
+.intro { display: none; }
+.intro-on body { overflow: hidden; }
+.intro-on .intro { display: block; position: fixed; inset: 0; z-index: 50; color: #eaf6ff; }
+.door { position: absolute; top: 0; bottom: 0; width: 50.5%; background: radial-gradient(ellipse at 100% 45%, #173f2b 0%, #071c13 80%); }
+.door-l { left: 0; }
+.door-r { right: 0; transform: scaleX(-1); }
+.intro-stars i { position: absolute; left: var(--x); top: var(--y); width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0; animation: star 1.6s ease-in-out var(--d) infinite alternate; }
+@keyframes star { to { opacity: .9; } }
+.intro-stage { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 1rem; gap: .4rem; }
+.intro-flake { width: min(46vw, 15rem); height: min(46vw, 15rem); color: #eaf6ff; filter: drop-shadow(0 0 14px rgba(160, 215, 255, .8)); stroke-dasharray: 100; stroke-dashoffset: 100; }
+.intro-small, .intro-title, .intro-sub { margin: 0; opacity: 0; }
+.intro-small { font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); margin-top: .6rem; }
+.intro-title { font-family: 'Cinzel Decorative', Georgia, serif; font-weight: 900; font-size: clamp(2.2rem, 9vw, 4.8rem); line-height: 1.05; color: var(--snow);
+  background: linear-gradient(100deg, #fdf8ee 30%, #fff6c9 45%, #f4c95d 50%, #fff6c9 55%, #fdf8ee 70%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 3px 0 #06150e); }
+.intro-sub { font-size: clamp(1rem, 3.6vw, 1.35rem); color: #cfe3d4; }
+.intro-burst span { position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); opacity: 0; }
+.intro-skip { position: absolute; right: 1rem; bottom: 1rem; min-height: 44px; padding: .5rem 1.1rem; border-radius: 999px; border: 2px solid rgba(244, 201, 93, .7); background: rgba(7, 28, 19, .6); color: var(--snow); font: inherit; font-weight: 600; cursor: pointer; }
+.intro-skip:focus-visible { outline: 3px solid #5aa9ff; outline-offset: 3px; }
+
+.intro.play .intro-flake { animation: draw 1.6s cubic-bezier(.4, 0, .2, 1) .2s forwards, twirl 4.4s cubic-bezier(.3, 0, .2, 1) .2s forwards, flake-out .6s ease-in 3.4s forwards; }
+.intro.play .intro-small { animation: rise .6s ease-out 1.5s forwards, fade-out .4s ease-in 3.5s forwards; }
+.intro.play .intro-title { animation: title-in .9s cubic-bezier(.2, 1.3, .4, 1) 1.8s forwards, shimmer 1.6s ease-in-out 2.4s forwards, fade-out .4s ease-in 3.5s forwards; }
+.intro.play .intro-sub { animation: rise .6s ease-out 2.4s forwards, fade-out .4s ease-in 3.5s forwards; }
+.intro.play .intro-burst span { animation: burst 1.6s cubic-bezier(.1, .7, .3, 1) 3.6s forwards; }
+.intro.play .door-l { animation: open-l 1.3s cubic-bezier(.7, 0, .3, 1) 3.7s forwards; }
+.intro.play .door-r { animation: open-r 1.3s cubic-bezier(.7, 0, .3, 1) 3.7s forwards; }
+.intro.play .intro-stars { animation: fade-out .8s ease-in 3.7s forwards; }
+.intro.play .intro-skip { animation: fade-out .3s ease-in 3.7s forwards; }
+
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes twirl { from { transform: rotate(-120deg) scale(.6); } to { transform: rotate(60deg) scale(1); } }
+@keyframes flake-out { to { opacity: 0; transform: rotate(120deg) scale(2.2); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes title-in { from { opacity: 0; transform: scale(.7); letter-spacing: .2em; } to { opacity: 1; transform: none; letter-spacing: 0; } }
+@keyframes shimmer { to { background-position: 100% 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes burst { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--bx), var(--by)) rotate(var(--spin)); } }
+@keyframes open-l { to { transform: translateX(-102%); } }
+@keyframes open-r { to { transform: scaleX(-1) translateX(-102%); } }
 
 /* ---- hero ---- */
 .hero { position: relative; z-index: 2; text-align: center; padding: 5.5rem 1rem 3rem; max-width: 60rem; margin: 0 auto; }
@@ -114,7 +157,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 1rem 1rem 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .lights i, .snow span, .reveal { animation: none; }
-  .snow { display: none; }
+  .snow, .intro { display: none !important; }
   .wheel { transition: none; }
   .btn { transition: none; }
 }
