@@ -44,43 +44,56 @@ body {
 .snow svg, .intro-burst svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @keyframes fall { to { transform: translate3d(var(--drift), 112vh, 0) rotate(var(--spin)); } }
 
-/* ---- the first-visit intro: stars, a snowflake drawing itself, the title, then the doors open ---- */
+/* ---- the first-visit intro: a wrapped gift (red doors, gold ribbon and bow), the hosts' gift tag hanging
+   from the bow, then the bow pops, snowflakes burst and the doors slide open ---- */
 .intro { display: none; }
 .intro-on body { overflow: hidden; }
-.intro-on .intro { display: block; position: fixed; inset: 0; z-index: 50; color: #eaf6ff; }
-.door { position: absolute; top: 0; bottom: 0; width: 50.5%; background: radial-gradient(ellipse at 100% 45%, #173f2b 0%, #071c13 80%); }
+.intro-on .intro { --knot: 15vh; display: block; position: fixed; inset: 0; z-index: 50; color: #eaf6ff; overflow: hidden; }
+.door { position: absolute; top: 0; bottom: 0; width: 50.5%;
+  background:
+    linear-gradient(180deg, transparent calc(var(--knot) - 22px), #f4c95d calc(var(--knot) - 22px), #ffe39a var(--knot), #c9971f calc(var(--knot) + 22px), transparent calc(var(--knot) + 22px)),
+    linear-gradient(90deg, transparent calc(100% - 22px), #c9971f calc(100% - 22px), #ffe39a calc(100% - 8px), #f4c95d 100%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 26px),
+    radial-gradient(ellipse at 100% 50%, #d81b36 0%, #a50f26 45%, #6e0716 100%); }
 .door-l { left: 0; }
 .door-r { right: 0; transform: scaleX(-1); }
-.intro-stars i { position: absolute; left: var(--x); top: var(--y); width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0; animation: star 1.6s ease-in-out var(--d) infinite alternate; }
-@keyframes star { to { opacity: .9; } }
-.intro-stage { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 1rem; gap: .4rem; }
-.intro-flake { width: min(46vw, 15rem); height: min(46vw, 15rem); color: #eaf6ff; filter: drop-shadow(0 0 14px rgba(160, 215, 255, .8)); stroke-dasharray: 100; stroke-dashoffset: 100; }
-.intro-small, .intro-title, .intro-sub { margin: 0; opacity: 0; }
-.intro-small { font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); margin-top: .6rem; }
-.intro-title { font-family: 'Cinzel Decorative', Georgia, serif; font-weight: 900; font-size: clamp(2.2rem, 9vw, 4.8rem); line-height: 1.05; color: var(--snow);
-  background: linear-gradient(100deg, #fdf8ee 30%, #fff6c9 45%, #f4c95d 50%, #fff6c9 55%, #fdf8ee 70%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 3px 0 #06150e); }
-.intro-sub { font-size: clamp(1rem, 3.6vw, 1.35rem); color: #cfe3d4; }
+.bow { position: absolute; left: 50%; top: var(--knot); width: 0; height: 0; z-index: 3; }
+.bow i { position: absolute; width: 120px; height: 76px; top: -38px; border-radius: 50%; border: 18px solid #f4c95d; box-shadow: inset 0 0 0 3px #c9971f, 0 4px 10px rgba(0, 0, 0, .35); }
+.bow i:first-child { right: 6px; transform: rotate(-18deg); }
+.bow i:nth-child(2) { left: 6px; transform: rotate(18deg); }
+.bow b { position: absolute; width: 40px; height: 40px; left: -20px; top: -20px; border-radius: 12px; background: radial-gradient(circle at 40% 35%, #ffe39a, #c9971f); box-shadow: 0 3px 8px rgba(0, 0, 0, .4); }
+.intro-stage { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; text-align: center; padding: calc(var(--knot) + 2.5rem) 1rem 4.5rem; }
+.tag::before { content: ''; position: absolute; left: 50%; top: calc(-2.5rem - 4px); width: 3px; height: 2.5rem; background: #c9971f; }
+.tag { position: relative; }
+.tag { width: min(88vw, 24rem); padding: .8rem .8rem 1.1rem; border-radius: 16px; background: var(--card); border: 4px solid var(--gold); box-shadow: 0 0 0 3px #8f0b20, 0 18px 40px rgba(0, 0, 0, .5); opacity: 0; }
+.tag-photo { display: block; width: 100%; max-height: 46vh; object-fit: cover; object-position: 50% 30%; aspect-ratio: 3 / 4; border-radius: 10px; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .25); }
+.intro-small, .intro-title { margin: 0; opacity: 0; }
+.intro-small { font-weight: 700; letter-spacing: .25em; text-transform: uppercase; color: #8f0b20; margin-top: .7rem; font-size: .9rem; }
+.intro-title { font-family: 'Cinzel Decorative', Georgia, serif; font-weight: 900; font-size: clamp(1.45rem, 6.4vw, 2.3rem); line-height: 1.1; color: #8f0b20;
+  background: linear-gradient(100deg, #8f0b20 30%, #e0a82e 45%, #f4c95d 50%, #e0a82e 55%, #8f0b20 70%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.intro-title span { font-size: .92em; }
+.intro-burst { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .intro-burst span { position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); opacity: 0; }
-.intro-skip { position: absolute; right: 1rem; bottom: 1rem; min-height: 44px; padding: .5rem 1.1rem; border-radius: 999px; border: 2px solid rgba(244, 201, 93, .7); background: rgba(7, 28, 19, .6); color: var(--snow); font: inherit; font-weight: 600; cursor: pointer; }
+.intro-skip { position: absolute; z-index: 4; right: 1rem; bottom: 1rem; min-height: 44px; padding: .5rem 1.1rem; border-radius: 999px; border: 2px solid var(--gold); background: rgba(110, 7, 22, .75); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 .intro-skip:focus-visible { outline: 3px solid #5aa9ff; outline-offset: 3px; }
 
-.intro.play .intro-flake { animation: draw 1.6s cubic-bezier(.4, 0, .2, 1) .2s forwards, twirl 4.4s cubic-bezier(.3, 0, .2, 1) .2s forwards, flake-out .6s ease-in 3.4s forwards; }
-.intro.play .intro-small { animation: rise .6s ease-out 1.5s forwards, fade-out .4s ease-in 3.5s forwards; }
-.intro.play .intro-title { animation: title-in .9s cubic-bezier(.2, 1.3, .4, 1) 1.8s forwards, shimmer 1.6s ease-in-out 2.4s forwards, fade-out .4s ease-in 3.5s forwards; }
-.intro.play .intro-sub { animation: rise .6s ease-out 2.4s forwards, fade-out .4s ease-in 3.5s forwards; }
-.intro.play .intro-burst span { animation: burst 1.6s cubic-bezier(.1, .7, .3, 1) 3.6s forwards; }
-.intro.play .door-l { animation: open-l 1.3s cubic-bezier(.7, 0, .3, 1) 3.7s forwards; }
-.intro.play .door-r { animation: open-r 1.3s cubic-bezier(.7, 0, .3, 1) 3.7s forwards; }
-.intro.play .intro-stars { animation: fade-out .8s ease-in 3.7s forwards; }
-.intro.play .intro-skip { animation: fade-out .3s ease-in 3.7s forwards; }
+.intro.play .tag { transform-origin: 50% calc(-2.5rem); animation: tag-in 1s cubic-bezier(.2, 1.3, .4, 1) .5s forwards, sway 2.6s ease-in-out 1.5s 1 alternate, tag-out .5s ease-in 4.2s forwards; }
+.intro.play .intro-small { animation: rise .5s ease-out 1.3s forwards; }
+.intro.play .intro-title { animation: rise .7s cubic-bezier(.2, 1.3, .4, 1) 1.6s forwards, shimmer 1.8s ease-in-out 2.3s forwards; }
+.intro.play .bow { animation: bow-pop .5s ease-in 4.4s forwards; }
+.intro.play .intro-burst span { animation: burst 1.6s cubic-bezier(.1, .7, .3, 1) 4.6s forwards; }
+.intro.play .door-l { animation: open-l 1.3s cubic-bezier(.7, 0, .3, 1) 4.7s forwards; }
+.intro.play .door-r { animation: open-r 1.3s cubic-bezier(.7, 0, .3, 1) 4.7s forwards; }
+.intro.play .intro-skip { animation: fade-out .3s ease-in 4.7s forwards; }
 
-@keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes twirl { from { transform: rotate(-120deg) scale(.6); } to { transform: rotate(60deg) scale(1); } }
-@keyframes flake-out { to { opacity: 0; transform: rotate(120deg) scale(2.2); } }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@keyframes title-in { from { opacity: 0; transform: scale(.7); letter-spacing: .2em; } to { opacity: 1; transform: none; letter-spacing: 0; } }
+@keyframes fade-in { to { opacity: 1; } }
+@keyframes tag-in { from { opacity: 0; transform: translateY(-40px) rotate(-10deg) scale(.85); } to { opacity: 1; transform: rotate(-1.5deg); } }
+@keyframes sway { 0% { transform: rotate(-1.5deg); } 50% { transform: rotate(2deg); } 100% { transform: rotate(-1deg); } }
+@keyframes tag-out { to { opacity: 0; transform: translateY(20px) rotate(4deg) scale(.9); } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes shimmer { to { background-position: 100% 0; } }
 @keyframes fade-out { to { opacity: 0; } }
+@keyframes bow-pop { 40% { transform: scale(1.25); } to { transform: scale(0) rotate(90deg); opacity: 0; } }
 @keyframes burst { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--bx), var(--by)) rotate(var(--spin)); } }
 @keyframes open-l { to { transform: translateX(-102%); } }
 @keyframes open-r { to { transform: scaleX(-1) translateX(-102%); } }

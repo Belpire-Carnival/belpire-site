@@ -53,14 +53,6 @@ if (document.documentElement.classList.contains('intro-on')) {
     f.append(flake('abcdef'[i % 6]));
     burst.append(f);
   }
-  const stars = intro.querySelector('.intro-stars');
-  for (let i = 0; i < 60; i++) {
-    const st = document.createElement('i');
-    st.style.setProperty('--x', `${Math.random() * 100}%`);
-    st.style.setProperty('--y', `${Math.random() * 100}%`);
-    st.style.setProperty('--d', `${Math.random() * 2}s`);
-    stars.append(st);
-  }
   intro.classList.add('play');
   const skip = $('intro-skip');
   skip.tabIndex = 0;
@@ -73,7 +65,7 @@ if (document.documentElement.classList.contains('intro-on')) {
   };
   skip.addEventListener('click', finish);
   addEventListener('keydown', (e) => { if (e.key === 'Escape') finish(); });
-  setTimeout(finish, 5200);
+  setTimeout(finish, 6400);
 }
 
 // ---------------------------------------------------------------- countdown to the Christmas vacation
