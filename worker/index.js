@@ -32,6 +32,8 @@ import { handleMidway, purgeOldPlays } from './midway.js';
 import { handleInteraction } from './interactions.js';
 import { handleMe } from './me.js';
 import { bureauRoute, isBureauHost } from './bureau.js';
+import { familyRoute } from './family.js';
+import { handleFamilySanta } from './family-santa.js';
 import { handleCompanionAuth, handleProfile } from './companion.js';
 import { handleDevices } from './companion-devices.js';
 import { handleCompanionData } from './companion-data.js';
@@ -49,8 +51,9 @@ function json(body, status = 200, extra = {}) {
 
 const methodNotAllowed = (allow) => json({ error: 'method not allowed' }, 405, { Allow: allow });
 
-// bureau.belpire.com: the page and its own files come from site/bureau/; anything missing goes to its front page.
-async function serveBureau(request, env, path) {
+// A subdomain served from a folder of the static site (bureau.belpire.com from site/bureau/, family.belpire.com
+// from site/family/): the page and its own files come from that folder; anything missing goes to its front page.
+async function serveFolder(request, env, path, folder) {
   const target = new URL(request.url);
   target.pathname = path;
   const res = await env.ASSETS.fetch(new Request(target, request));
@@ -58,7 +61,7 @@ async function serveBureau(request, env, path) {
   const loc = res.headers.get('Location');
   if (res.status >= 300 && res.status < 400 && loc) {
     const next = new URL(loc, target);
-    if (next.origin === target.origin && next.pathname.startsWith('/bureau/')) return Response.redirect(`${target.origin}${next.pathname.slice('/bureau'.length)}${next.search}`, res.status);
+    if (next.origin === target.origin && next.pathname.startsWith(`${folder}/`)) return Response.redirect(`${target.origin}${next.pathname.slice(folder.length)}${next.search}`, res.status);
   }
   if (res.status === 404 && (request.method === 'GET' || request.method === 'HEAD')) return Response.redirect(`${new URL(request.url).origin}/`, 302);
   return res;
@@ -71,7 +74,9 @@ export default {
     const isGet = request.method === 'GET' || request.method === 'HEAD';
 
     const bureau = bureauRoute(url);
-    if (bureau) return bureau.redirect ? Response.redirect(bureau.redirect, bureau.status) : serveBureau(request, env, bureau.path);
+    if (bureau) return bureau.redirect ? Response.redirect(bureau.redirect, bureau.status) : serveFolder(request, env, bureau.path, '/bureau');
+    const family = familyRoute(url);
+    if (family) return family.redirect ? Response.redirect(family.redirect, family.status) : serveFolder(request, env, family.path, '/family');
 
     if (pathname.startsWith('/auth/')) {
       if (isBureauHost(url.hostname)) return handleCompanionAuth(request, env, ctx);
@@ -82,6 +87,7 @@ export default {
     }
 
     if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (pathname === '/api/family/santa' || pathname.startsWith('/api/family/santa/')) return handleFamilySanta(request, env);
     if (pathname === '/api/polls' || pathname.startsWith('/api/polls/')) return handlePolls(request, env, ctx);
     if (pathname === '/api/oddities' || pathname.startsWith('/api/oddities/')) return handleOddities(request, env, ctx);
     if (pathname === '/api/passes' || pathname.startsWith('/api/passes/')) return handlePasses(request, env);
