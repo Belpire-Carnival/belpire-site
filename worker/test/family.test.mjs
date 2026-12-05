@@ -106,6 +106,7 @@ test('bad input is refused', async () => {
   assert.equal((await call('/spin', { name: 'Jessie', token: 'short' })).status, 400);
   assert.equal((await call('/spin', { name: 'Jessie', token: T1 }, { Origin: 'https://evil.example' })).status, 403);
   assert.equal((await handleFamilySanta(new Request('https://belpire.com/api/family/santa'), env)).status, 404, 'only on the family host');
+  assert.equal((await handleFamilySanta(new Request('https://bureau.belpire.com/api/family/santa'), env)).status, 404);
   assert.equal((await call('/reset', { code: 'x' })).status, 503, 'no organiser code set, no reset');
 });
 

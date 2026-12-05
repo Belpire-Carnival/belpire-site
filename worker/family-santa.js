@@ -67,7 +67,9 @@ async function body(request) {
 
 export async function handleFamilySanta(request, env) {
   const url = new URL(request.url);
-  if (!isFamilyHost(url.hostname) && url.hostname.endsWith('belpire.com')) return fail(404, 'not_found', 'Not here.');
+  // On the live site only the family address answers; local dev and preview hosts may use it too.
+  const live = url.hostname === 'belpire.com' || url.hostname.endsWith('.belpire.com');
+  if (live && !isFamilyHost(url.hostname)) return fail(404, 'not_found', 'Not here.');
   if (!env.DB) return fail(503, 'not_configured', 'The wheel is not set up yet.');
   const path = url.pathname.slice('/api/family/santa'.length);
   await table(env.DB);
