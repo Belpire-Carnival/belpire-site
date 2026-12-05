@@ -1,6 +1,7 @@
 // Belpire's Christmas Hub: snow, the countdown to the vacation and the Secret Santa wheel. The server makes the draw; this
 // page only asks for one person's line of it and spins the wheel onto that name.
 import { wheelFor, landingAngle } from './wheel-core.js';
+import { setupMusic } from './music.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -289,3 +290,5 @@ async function load() {
   }
 }
 load();
+
+setupMusic($('music'));

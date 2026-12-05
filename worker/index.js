@@ -49,6 +49,16 @@ function json(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), { status, headers: { ...API_HEADERS, ...extra } });
 }
 
+// The family page embeds Spotify's player for its soundtrack, so its pages (only) may frame open.spotify.com.
+export const FAMILY_FRAME_SRC = 'https://open.spotify.com';
+function familyHeaders(res) {
+  const csp = res.headers.get('Content-Security-Policy');
+  if (!csp || !/text\/html/.test(res.headers.get('Content-Type') || '')) return res;
+  const out = new Response(res.body, res);
+  out.headers.set('Content-Security-Policy', `${csp.replace(/;?\s*$/, '')}; frame-src ${FAMILY_FRAME_SRC}`);
+  return out;
+}
+
 const methodNotAllowed = (allow) => json({ error: 'method not allowed' }, 405, { Allow: allow });
 
 // A subdomain served from a folder of the static site (bureau.belpire.com from site/bureau/, family.belpire.com
@@ -64,6 +74,7 @@ async function serveFolder(request, env, path, folder) {
     if (next.origin === target.origin && next.pathname.startsWith(`${folder}/`)) return Response.redirect(`${target.origin}${next.pathname.slice(folder.length)}${next.search}`, res.status);
   }
   if (res.status === 404 && (request.method === 'GET' || request.method === 'HEAD')) return Response.redirect(`${new URL(request.url).origin}/`, 302);
+  if (folder === '/family') return familyHeaders(res);
   return res;
 }
 
