@@ -71,6 +71,7 @@ main { position: relative; z-index: 2; max-width: 46rem; margin: 0 auto; padding
 .card h2 { font-family: 'Cinzel Decorative', Georgia, serif; font-weight: 700; font-size: clamp(1.4rem, 4.5vw, 2rem); margin: .6rem 0 .4rem; color: var(--berry-dark); text-align: center; }
 .card h3 { font-size: 1.15rem; margin: 1.2rem 0 .2rem; color: #14532f; }
 .sub { text-align: center; margin: 0 0 1rem; }
+.when { text-align: center; margin: 0 auto 1rem; padding: .55rem 1rem; max-width: 30rem; border-radius: 18px; background: #eaf6ee; border: 2px solid #1f6b43; color: #0e3a22; }
 .hint { color: var(--muted); font-size: .95rem; margin: .2rem 0 .8rem; }
 .status { text-align: center; font-weight: 600; color: #14532f; min-height: 1.5em; margin: .4rem 0; }
 .status.err { color: var(--berry-dark); }

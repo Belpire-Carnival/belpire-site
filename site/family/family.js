@@ -1,4 +1,4 @@
-// Belpire's Christmas Hub: snow, the countdown and the Secret Santa wheel. The server makes the draw; this
+// Belpire's Christmas Hub: snow, the countdown to the vacation and the Secret Santa wheel. The server makes the draw; this
 // page only asks for one person's line of it and spins the wheel onto that name.
 import { wheelFor, landingAngle } from './wheel-core.js';
 
@@ -25,14 +25,16 @@ if (!reduced) {
   }
 }
 
-// ---------------------------------------------------------------- countdown to Christmas morning
+// ---------------------------------------------------------------- countdown to the Christmas vacation
+// Counts down to December 20, when everyone arrives (the visitor's own midnight); the next year's after it ends.
+const VACATION = { month: 11, day: 20, lastDay: 23 };
 function tick() {
   const now = new Date();
-  const year = now.getMonth() === 11 && now.getDate() > 25 ? now.getFullYear() + 1 : now.getFullYear();
-  const left = new Date(year, 11, 25) - now;
+  const over = now.getMonth() === 11 && now.getDate() > VACATION.lastDay;
+  const left = new Date(now.getFullYear() + (over ? 1 : 0), VACATION.month, VACATION.day) - now;
   if (left <= 0) {
     $('countdown').hidden = true;
-    $('cd-label').textContent = '🎄 Merry Christmas! 🎄';
+    $('cd-label').textContent = '🎄 The Christmas vacation is here! 🎄';
     return;
   }
   const s = Math.floor(left / 1000);
