@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belpire's Christmas Hub</title>
+  <meta name="description" content="The family Christmas hub: the Secret Santa wheel and the countdown to the Christmas vacation.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b2a1c">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/cinzel-decorative-900.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="family.css">
+</head>
+<body>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <div class="lights" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+
+  <header class="hero">
+    <p class="eyebrow">🎄 Merry Christmas, family 🎄</p>
+    <h1>Welcome to <span>Belpire's</span> Christmas Hub</h1>
+    <p class="lede">Hot cocoa, loud games, too many cookies and one very secret Santa.</p>
+    <div class="countdown" id="countdown" role="timer" aria-live="off">
+      <div><b id="cd-d">--</b><span>days</span></div>
+      <div><b id="cd-h">--</b><span>hours</span></div>
+      <div><b id="cd-m">--</b><span>minutes</span></div>
+      <div><b id="cd-s">--</b><span>seconds</span></div>
+    </div>
+    <p class="countdown-label" id="cd-label">until the Christmas vacation begins · December 20</p>
+    <a class="btn btn-gold" href="#santa">Spin the Secret Santa wheel</a>
+  </header>
+
+  <main>
+    <section class="card santa" id="santa" aria-labelledby="santa-h">
+      <h2 id="santa-h">🎁 The Secret Santa Wheel</h2>
+      <p class="sub">Everyone gets <strong>one spin</strong>. The wheel lands on the person you're buying for. Keep it secret!</p>
+      <p class="when">🎁 Gift exchange: <strong>Tuesday, December 22</strong>, after dinner</p>
+
+      <p class="status" id="status" role="status">Loading the wheel…</p>
+
+      <div class="step" id="step-who" hidden>
+        <h3>1. Who are you?</h3>
+        <p class="hint">Tap your own name. A ✓ means that person has already spun.</p>
+        <div class="names" id="names"></div>
+      </div>
+
+      <div class="step" id="step-code" hidden>
+        <label for="code">Family code</label>
+        <input id="code" type="password" autocomplete="off" inputmode="text" maxlength="64">
+        <p class="hint">Ask Brandon if you don't have it.</p>
+      </div>
+
+      <div class="step" id="step-wheel" hidden>
+        <h3 id="wheel-h">2. Spin!</h3>
+        <p class="hint" id="peek">🤫 Make sure nobody is peeking over your shoulder.</p>
+        <div class="wheel-wrap">
+          <div class="pointer" aria-hidden="true"></div>
+          <canvas class="wheel" id="wheel" width="720" height="720" role="img" aria-label="The Secret Santa wheel"></canvas>
+          <div class="hub" aria-hidden="true">🎅</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-red" id="spin" type="button">Spin the wheel</button>
+          <button class="btn btn-ghost" id="back" type="button">That's not me</button>
+        </div>
+      </div>
+
+      <div class="reveal" id="reveal" hidden>
+        <p class="reveal-top" id="reveal-top">Ho ho ho!</p>
+        <p class="reveal-line">You are the Secret Santa for</p>
+        <p class="reveal-name" id="reveal-name"></p>
+        <p class="hint">Shh. Don't tell a soul until the gifts are opened.</p>
+        <div class="row">
+          <button class="btn btn-ghost" id="hide" type="button">Hide it</button>
+        </div>
+      </div>
+
+      <div class="step" id="step-again" hidden>
+        <p id="again-text"></p>
+        <div class="row">
+          <button class="btn btn-gold" id="show" type="button">Show me my person again</button>
+          <button class="btn btn-ghost" id="other" type="button">Someone else needs to spin</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card rules" aria-labelledby="rules-h">
+      <h2 id="rules-h">📜 How Secret Santa works</h2>
+      <ol>
+        <li><strong>Spin once.</strong> The wheel gives you one person. Nobody gets themselves, and everybody gets a gift.</li>
+        <li><strong>Keep it secret.</strong> Don't tell anyone who you got, not even a hint.</li>
+        <li><strong>Shop for your person.</strong> One thoughtful gift, picked just for them.</li>
+        <li><strong>Label it.</strong> Write only their name on the tag, or sign it "From: Secret Santa".</li>
+        <li><strong>Open and guess.</strong> Tuesday, December 22, after dinner: we open one at a time, and you guess your Santa before they own up.</li>
+      </ol>
+    </section>
+
+    <section class="card organiser">
+      <details>
+        <summary>Organiser tools</summary>
+        <p class="hint">For Brandon. Unlocking a name lets that person spin again on a new phone and see the <em>same</em> answer. Starting over makes a brand new draw for everyone.</p>
+        <form id="admin" class="admin">
+          <label for="admin-code">Organiser code</label>
+          <input id="admin-code" type="password" autocomplete="off" maxlength="64" required>
+          <label for="admin-name">Name to unlock</label>
+          <select id="admin-name"></select>
+          <div class="row">
+            <button class="btn btn-ghost" type="submit" value="unlock">Unlock this name</button>
+            <button class="btn btn-ghost danger" type="submit" value="reset" id="admin-reset">Start the whole draw over</button>
+          </div>
+          <p class="status" id="admin-status" role="status"></p>
+        </form>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <p>Made with love (and sugar) for the family. ❄️ Merry Christmas from Belpire.</p>
+  </footer>
+
+  <script type="module" src="family.js"></script>
+</body>
+</html>
