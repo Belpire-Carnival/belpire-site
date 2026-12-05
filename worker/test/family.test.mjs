@@ -138,6 +138,8 @@ test('the family page follows the site rules: no inline styles or scripts, not i
   const html = await readFile(new URL('../../site/family/index.html', import.meta.url), 'utf8');
   assert.doesNotMatch(html, /\sstyle=|<style|<script(?![^>]*\ssrc=)/);
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/family\.belpire\.com\/og\.jpg">/);
+  await readFile(new URL('../../site/family/og.jpg', import.meta.url));
   assert.match(html, /Welcome to <span>Belpire's<\/span> Christmas Hub/);
 });
 
