@@ -34,7 +34,7 @@ function tick() {
   const left = new Date(now.getFullYear() + (over ? 1 : 0), VACATION.month, VACATION.day) - now;
   if (left <= 0) {
     $('countdown').hidden = true;
-    $('cd-label').textContent = '🎄 The Christmas vacation is here! 🎄';
+    $('cd-label').textContent = '🎄 The Annual Christmas Vacation is here! 🎄';
     return;
   }
   const s = Math.floor(left / 1000);
