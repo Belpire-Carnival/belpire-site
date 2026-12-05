@@ -1,12 +1,13 @@
 // family.belpire.com: a small private-ish hub for the owner's family (the Christmas page and its wheel).
 // Same Worker and static files as belpire.com; the hostname decides what is served.
-//   family.belpire.com/<path>  → site/family/<path>  (shared fonts and icons pass through)
+//   family.belpire.com/<path>  → site/family/<path>  (shared fonts pass through; the icons are its own)
 //   belpire.com/family/...     → 301 to family.belpire.com
 //   family.belpire.com/api/*   → the normal API (the Secret Santa wheel, worker/family-santa.js)
 // Other hosts (local dev, preview URLs) serve /family/ as a normal folder.
 
 const MAIN_HOSTS = new Set(['belpire.com', 'www.belpire.com']);
-const SHARED = [/^\/fonts\//, /^\/fonts\.css$/, /^\/favicon\.svg$/, /^\/apple-touch-icon\.png$/];
+// The family site has its own icons (a Christmas tree) in site/family/, so only the fonts are shared.
+const SHARED = [/^\/fonts\//, /^\/fonts\.css$/];
 
 export const isFamilyHost = (hostname) => hostname === 'family.belpire.com' || hostname.startsWith('family.localhost');
 
