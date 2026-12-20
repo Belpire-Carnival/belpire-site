@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Christmas Bingo</title>
+  <meta name="description" content="Family Christmas Bingo.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1f5c3a">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/gabonsaint/bingo.css">
+  <script type="module" src="/gabonsaint/bingo.js"></script>
+</head>
+<body>
+  <div class="stripe" aria-hidden="true"></div>
+
+  <!-- Lobby: pick your name and enter the family code -->
+  <main id="lobby" class="wrap">
+    <div class="center">
+      <h1 class="title">&#127877; Christmas Bingo &#127876;</h1>
+      <p class="sub">Family edition</p>
+      <form class="panel" id="joinForm" autocomplete="off">
+        <label for="name">Who are you?</label>
+        <select id="name" required><option value="">Pick your name</option></select>
+        <label for="code">Family code</label>
+        <input id="code" class="codein" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="- - - - - -">
+        <button class="btn" id="joinBtn" type="submit">Join the game</button>
+        <p class="or">or</p>
+        <button class="btn ghost" id="hostToggle" type="button" aria-expanded="false">I'm the game master</button>
+        <div id="hostBox" hidden>
+          <label for="hostcode">Organiser code</label>
+          <input id="hostcode" class="codein" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="- - - - - -">
+          <button class="btn red" id="hostBtn" type="button">Open the game</button>
+        </div>
+        <p class="err" id="lobbyerr" role="alert"></p>
+      </form>
+    </div>
+  </main>
+
+  <!-- Player -->
+  <section id="player" hidden>
+    <div class="bar"><div class="grow" id="pname"></div>
+      <button type="button" id="helpBtn" hidden>&#10024; Helper</button>
+      <button type="button" id="muteBtn" aria-label="Sound">&#127925;</button></div>
+    <div class="wrap">
+      <div class="cardwrap">
+        <p class="status" id="pstatus" role="status">Connecting&hellip;</p>
+        <div class="banner" id="pbanner" hidden>
+          <div class="t"><b id="pround"></b><span id="pdesc"></span></div>
+          <div class="mini" id="pmini" aria-hidden="true"></div>
+        </div>
+        <div class="head" id="phead" aria-hidden="true"></div>
+        <div class="grid" id="pgrid"></div>
+        <button type="button" class="btn red bingo" id="bingoBtn" disabled>BINGO!</button>
+        <div class="last" id="plast" hidden>
+          <div class="chipball" id="plastball"></div>
+          <div class="grow"><div class="lastname" id="plastname"></div><div class="recent" id="precent"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Game master -->
+  <section id="host" hidden>
+    <div class="bar"><div class="grow">Game master</div>
+      <button type="button" id="hSpeak"></button>
+      <button type="button" id="hMute"></button></div>
+    <div class="wrap">
+      <div class="hostgrid">
+        <div>
+          <div class="panel bigcall">
+            <p class="status" id="hstatus" role="status"></p>
+            <div id="hcall"><div class="em">&#127873;</div><div class="nm">Ready when you are</div></div>
+            <button type="button" class="btn red pull" id="pullBtn" disabled>PULL A BALL</button>
+            <div class="row hrow">
+              <div><label for="auto">Auto-pull</label>
+                <select id="auto"><option value="0">Off</option><option value="15">Every 15 sec</option><option value="25">Every 25 sec</option><option value="40">Every 40 sec</option></select></div>
+              <div><span class="pill gold" id="hcount">0 / 50 called</span></div>
+            </div>
+            <label class="check"><input type="checkbox" id="showCalls"> Also show each call on players' phones (for the little ones)</label>
+          </div>
+          <div class="panel gap">
+            <h2>Round</h2>
+            <div class="row">
+              <div><label for="pattern">Pattern</label>
+                <select id="pattern"><option value="line">Any line (row, column or diagonal)</option><option value="corners">Four corners</option><option value="full">Full card (blackout)</option></select></div>
+              <div><span class="label">Prize</span><p class="prizeline">See Brandon for the prize!</p></div>
+            </div>
+            <button type="button" class="btn full" id="roundBtn">Start round 1</button>
+          </div>
+        </div>
+        <div>
+          <div class="panel"><h2>Board</h2><div class="board" id="board"></div></div>
+          <div class="panel gap"><h2>Players <span class="pill" id="hpn">0</span></h2><div class="plist" id="hplist"></div>
+            <p class="note">Player cards stay private. You only see a card when someone calls BINGO.</p></div>
+          <div class="panel gap"><h2>Winners</h2><div class="winlist" id="hwins"></div></div>
+          <button type="button" class="btn ghost full gap" id="resetBtn">Reset everything (new game)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="stripe" aria-hidden="true"></div>
+
+  <!-- Ball machine (game master's screen) -->
+  <div id="draw" class="overlay" hidden aria-live="polite">
+    <div class="drawbox">
+      <div class="mwrap" id="mwrap"><canvas id="mcv" width="320" height="320" aria-hidden="true"></canvas></div>
+      <div id="ballwrap" aria-hidden="true"><div id="ball">
+        <div class="face front" id="bfront">S</div>
+        <div class="face back"><div class="bem" id="bem"></div><div class="bw" id="bwd"></div></div>
+      </div></div>
+      <div id="drawmsg">Mixing the balls&hellip;</div>
+    </div>
+  </div>
+
+  <!-- Checking a BINGO claim (game master only) -->
+  <div id="claim" class="overlay scroll" hidden role="dialog" aria-modal="true" aria-labelledby="clh">
+    <div class="panel claimbox">
+      <h2 id="clh"></h2>
+      <p class="verdict" id="clv"></p>
+      <div class="head" id="clhead" aria-hidden="true"></div><div class="grid" id="clgrid"></div>
+      <p class="note">Red dot = they dabbed it. &#10003; = it really was called. &#10007; = it was never called.</p>
+      <div class="row"><button type="button" class="btn" id="clReal">&#9989; Real Bingo!</button><button type="button" class="btn red" id="clFake">&#10060; Fake, keep playing</button></div>
+      <p class="note" id="clq"></p>
+    </div>
+  </div>
+
+  <!-- Winner -->
+  <div id="win" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="winh">
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <div class="winbox">
+      <div class="winicon" aria-hidden="true">&#127881;</div>
+      <h1 id="winh">BINGO!</h1>
+      <p id="winp"></p>
+      <button type="button" class="btn gold" id="winok">Nice!</button>
+    </div>
+  </div>
+</body>
+</html>

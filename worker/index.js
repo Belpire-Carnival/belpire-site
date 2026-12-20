@@ -34,6 +34,7 @@ import { handleMe } from './me.js';
 import { bureauRoute, isBureauHost } from './bureau.js';
 import { familyRoute } from './family.js';
 import { handleFamilySanta } from './family-santa.js';
+import { handleFamilyBingo } from './family-bingo.js';
 import { handleCompanionAuth, handleProfile } from './companion.js';
 import { handleDevices } from './companion-devices.js';
 import { handleCompanionData } from './companion-data.js';
@@ -99,6 +100,7 @@ export default {
 
     if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     if (pathname === '/api/family/santa' || pathname.startsWith('/api/family/santa/')) return handleFamilySanta(request, env);
+    if (pathname.startsWith('/api/family/bingo/')) return handleFamilyBingo(request, env);
     if (pathname === '/api/polls' || pathname.startsWith('/api/polls/')) return handlePolls(request, env, ctx);
     if (pathname === '/api/oddities' || pathname.startsWith('/api/oddities/')) return handleOddities(request, env, ctx);
     if (pathname === '/api/passes' || pathname.startsWith('/api/passes/')) return handlePasses(request, env);
